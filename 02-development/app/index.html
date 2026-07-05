@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Апекс — картинг-центр</title>
+    <style>
+        /* ===== Стили ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f1117;
+            color: #eef0f3;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px 16px;
+        }
+
+        #app {
+            max-width: 480px;
+            width: 100%;
+            background: #14161a;
+            border-radius: 24px;
+            padding: 20px 18px 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            min-height: 600px;
+        }
+
+        /* ===== Шапка ===== */
+        .header {
+            border-bottom: 1px solid #2a2e36;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #9aa1ad;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .brand-flag {
+            width: 16px;
+            height: 16px;
+            background: conic-gradient(#eef0f3 90deg, #14161a 90deg 180deg, #eef0f3 180deg 270deg, #14161a 270deg);
+            border-radius: 3px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-top: 4px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-top: 14px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #9aa1ad;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: #1d2026;
+            color: #f4c744;
+            border-color: #2a2e36;
+        }
+
+        /* ===== Фильтры ===== */
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            flex: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #2a2e36;
+            background: #1d2026;
+            color: #9aa1ad;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .chip.active {
+            background: #f4c744;
+            color: #1a150a;
+            border-color: #f4c744;
+            font-weight: 700;
+        }
+
+        .chip:hover:not(.active) {
+            border-color: #4a4f5a;
+        }
+
+        /* ===== Карточка заезда ===== */
+        .card {
+            background: #1d2026;
+            border: 1px solid #2a2e36;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #4caf7d;
+        }
+
+        .card.full::before {
+            background: #5a5f6a;
+        }
+
+        .card.cancelled::before {
+            background: #e0483e;
+        }
+
+        .card.cancelled {
+            opacity: 0.6;
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .time {
+            font-size: 20px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-badge {
+            font-size: 11px;
+            color: #9aa1ad;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.06);
+            color: #9aa1ad;
+            font-weight: 600;
+        }
+
+        .badge.beginner {
+            color: #6ab7f7;
+        }
+
+        .badge.experienced {
+            color: #e0483e;
+        }
+
+        .meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 13px;
+            color: #9aa1ad;
+        }
+
+        .meta .rating {
+            color: #f4c744;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .free {
+            color: #4caf7d;
+            font-weight: 700;
+        }
+
+        .none {
+            color: #9aa1ad;
+            font-weight: 700;
+        }
+
+        .price {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .club-cancel-banner {
+            font-size: 12px;
+            color: #ffb3ad;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background: rgba(224,72,62,0.12);
+            border-radius: 8px;
+        }
+
+        /* ===== Кнопки ===== */
+        .btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #f4c744;
+            color: #1a150a;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #e6b930;
+            transform: scale(1.01);
+        }
+
+        .btn-primary:disabled {
+            background: #2a2e36;
+            color: #5a5f6a;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            background: transparent;
+            border: 2px solid #e0483e;
+            color: #e0483e;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(224,72,62,0.1);
+        }
+
+        .btn-danger:disabled {
+            border-color: #2a2e36;
+            color: #5a5f6a;
+            cursor: not-allowed;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid #2a2e36;
+            color: #eef0f3;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* ===== Модальное окно ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: #1d2026;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 20px 30px;
+            border-top: 1px solid #2a2e36;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .modal .subtitle {
+            font-size: 13px;
+            color: #9aa1ad;
+        }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2e36;
+        }
+
+        .seat-row:last-child {
+            border-bottom: none;
+        }
+
+        .segmented {
+            display: flex;
+            border: 1px solid #2a2e36;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .segmented button {
+            border: none;
+            background: transparent;
+            color: #9aa1ad;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .segmented button.active {
+            background: #f4c744;
+            color: #1a150a;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stepper button {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #2a2e36;
+            background: transparent;
+            color: #eef0f3;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .stepper button:hover {
+            border-color: #f4c744;
+        }
+
+        .stepper .count {
+            font-size: 18px;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .summary {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed #2a2e36;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary .total {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .summary .note {
+            font-size: 12px;
+            color: #9aa1ad;
+        }
+
+        /* ===== Ошибки ===== */
+        .error-banner {
+            background: rgba(224,72,62,0.12);
+            border: 1px solid #e0483e;
+            color: #ffb3ad;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .error-banner .retry {
+            text-decoration: underline;
+            cursor: pointer;
+            color: #f4c744;
+        }
+
+        /* ===== Пустое состояние ===== */
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9aa1ad;
+        }
+
+        .empty .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        /* ===== Тосты ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4caf7d;
+            color: #0a2016;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 200;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        /* ===== Звёзды для рейтинга ===== */
+        .stars {
+            display: flex;
+            gap: 8px;
+            font-size: 32px;
+            justify-content: center;
+            margin: 16px 0;
+            cursor: pointer;
+        }
+
+        .star {
+            color: #2a2e36;
+            transition: color 0.2s;
+        }
+
+        .star.filled {
+            color: #f4c744;
+        }
+
+        .star:hover {
+            transform: scale(1.1);
+        }
+
+        .note {
+            font-size: 12px;
+            color: #9aa1ad;
+            margin-top: 4px;
+        }
+
+        /* ===== Загрузка ===== */
+        .loading {
+            text-align: center;
+            padding: 40px 0;
+            color: #9aa1ad;
+        }
+
+        .loading::after {
+            content: '…';
+            animation: dots 1.2s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #14161a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2e36;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="brand">
+                <div class="brand-flag"></div>
+                Апекс · картинг-центр
+            </div>
+            <h1>Заезды</h1>
+            <div class="tabs">
+                <div class="tab active" data-tab="slots" onclick="switchTab('slots')">Расписание</div>
+                <div class="tab" data-tab="bookings" onclick="switchTab('bookings')">Мои записи</div>
+            </div>
+        </div>
+
+        <!-- Контент -->
+        <div id="content">
+            <!-- Сюда рендерится всё динамически -->
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <div id="modal-container"></div>
+
+    <script>
+        // ============================================================
+        // ДАННЫЕ (мок-бэкенд)
+        // ============================================================
+
+        const NOW = Date.now();
+        const H = 3600 * 1000;
+
+        function inHours(h) {
+            return new Date(NOW + h * H).toISOString();
+        }
+
+        // Состояние БД
+        let DB = {
+            routes: [
+                { id: 'r-short', name: 'Короткая', difficulty: 'beginner', maxRiders: 8 },
+                { id: 'r-long', name: 'Длинная', difficulty: 'experienced', maxRiders: 12 },
+            ],
+            instructors: [
+                { id: 'i-1', name: 'Игорь Соколов', rating: 4.9, count: 128 },
+                { id: 'i-2', name: 'Марина Švec', rating: 4.7, count: 64 },
+                { id: 'i-3', name: 'Тимур Ким', rating: 4.2, count: 19 },
+            ],
+            slots: [
+                { id: 's-1', startAt: inHours(3), routeId: 'r-long', instructorId: 'i-1', totalKarts: 12,
+                    freeSeats: 5, freeRentalGear: 4, price: 1500, rentalPrice: 300, status: 'scheduled' },
+                { id: 's-2', startAt: inHours(5), routeId: 'r-short', instructorId: 'i-3', totalKarts: 8,
+                    freeSeats: 0, freeRentalGear: 0, price: 1200, rentalPrice: 300, status: 'scheduled' },
+                { id: 's-3', startAt: inHours(0.7), routeId: 'r-long', instructorId: 'i-2', totalKarts: 12,
+                    freeSeats: 3, freeRentalGear: 2, price: 1500, rentalPrice: 300, status: 'scheduled' },
+                { id: 's-4', startAt: inHours(26), routeId: 'r-short', instructorId: 'i-1', totalKarts: 8,
+                    freeSeats: 6, freeRentalGear: 6, price: 1200, rentalPrice: 300, status: 'scheduled' },
+                { id: 's-5', startAt: inHours(30), routeId: 'r-long', instructorId: 'i-3', totalKarts: 12,
+                    freeSeats: 0, freeRentalGear: 0, price: 1500, rentalPrice: 300, status: 'club_cancelled',
+                    cancellationReason: 'Гололёд на трассе — отменено из соображений безопасности' },
+                { id: 's-6', startAt: inHours(48), routeId: 'r-long', instructorId: 'i-2', totalKarts: 12,
+                    freeSeats: 8, freeRentalGear: 8, price: 1500, rentalPrice: 300, status: 'scheduled' },
+            ],
+            bookings: [
+                { id: 'b-1', slotId: 's-1', seats: [{ ownGear: true }, { ownGear: false }],
+                    totalPrice: 1500 + 1500 + 300, status: 'active',
+                    createdAt: inHours(-1), startAt: inHours(3) },
+                { id: 'b-2', slotId: 's-past', seats: [{ ownGear: false }],
+                    totalPrice: 1800, status: 'completed',
+                    createdAt: inHours(-30), startAt: inHours(-30) },
+            ],
+            usedIdempotencyKeys: new Set(),
+        };
+
+        // Хелперы
+        function getRoute(id) { return DB.routes.find(r => r.id === id); }
+
+        function getInstructor(id) { return DB.instructors.find(i => i.id === id); }
+
+        function getSlot(id) { return DB.slots.find(s => s.id === id); }
+
+        function getBooking(id) { return DB.bookings.find(b => b.id === id); }
+
+        function rentalGearNeeded(seats) {
+            return seats.filter(s => !s.ownGear).length;
+        }
+
+        // Правило отмены: 60 минут
+        const CANCELLATION_THRESHOLD_MIN = 60;
+
+        function canCancel(startAtISO) {
+            const diffMin = (new Date(startAtISO).getTime() - Date.now()) / 60000;
+            return diffMin >= CANCELLATION_THRESHOLD_MIN;
+        }
+
+        // ============================================================
+        // API (мок)
+        // ============================================================
+
+        const Api = {
+            listSlots({ from, to, routeType, instructorId }) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const filtered = DB.slots.filter(s => {
+                            const t = new Date(s.startAt).getTime();
+                            if (from && t < from) return false;
+                            if (to && t > to) return false;
+                            const route = getRoute(s.routeId);
+                            if (routeType !== 'all' && route.difficulty !== routeType) return false;
+                            if (instructorId !== 'all' && s.instructorId !== instructorId) return false;
+                            return true;
+                        });
+                        resolve(filtered.map(s => ({
+                            ...s,
+                            route: getRoute(s.routeId),
+                            instructor: getInstructor(s.instructorId),
+                        })));
+                    }, 200);
+                });
+            },
+
+            createBooking({ slotId, seats, idempotencyKey }) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        if (DB.usedIdempotencyKeys.has(idempotencyKey)) {
+                            const existing = DB.bookings.find(b => b.idempotencyKey === idempotencyKey);
+                            return resolve({ ok: true, booking: existing, replay: true });
+                        }
+
+                        const slot = getSlot(slotId);
+                        if (!slot) return resolve({ ok: false, error: 'SLOT_NOT_FOUND' });
+                        if (slot.status === 'club_cancelled') return resolve({ ok: false, error: 'SLOT_CANCELLED' });
+                        if (seats.length > slot.freeSeats) return resolve({ ok: false, error: 'NOT_ENOUGH_SEATS' });
+
+                        const rentalNeeded = rentalGearNeeded(seats);
+                        if (rentalNeeded > slot.freeRentalGear) return resolve({ ok: false, error: 'NOT_ENOUGH_GEAR' });
+
+                        // Обновляем слот
+                        slot.freeSeats -= seats.length;
+                        slot.freeRentalGear -= rentalNeeded;
+
+                        const booking = {
+                            id: 'b-' + Math.random().toString(36).slice(2, 8),
+                            slotId,
+                            seats: seats.map(s => ({ ...s })),
+                            totalPrice: seats.length * slot.price + rentalNeeded * slot.rentalPrice,
+                            status: 'active',
+                            createdAt: new Date().toISOString(),
+                            startAt: slot.startAt,
+                            routeName: getRoute(slot.routeId).name,
+                            instructorName: getInstructor(slot.instructorId).name,
+                            idempotencyKey,
+                        };
+                        DB.bookings.push(booking);
+                        DB.usedIdempotencyKeys.add(idempotencyKey);
+                        resolve({ ok: true, booking });
+                    }, 300);
+                });
+            },
+
+            listMyBookings() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve([...DB.bookings].sort((a, b) =>
+                            new Date(b.startAt) - new Date(a.startAt)
+                        ));
+                    }, 150);
+                });
+            },
+
+            cancelBooking(bookingId) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const b = getBooking(bookingId);
+                        if (!b) return resolve({ ok: false, error: 'NOT_FOUND' });
+                        if (!canCancel(b.startAt)) return resolve({ ok: false, error: 'TOO_LATE' });
+
+                        const slot = getSlot(b.slotId);
+                        if (slot) {
+                            slot.freeSeats += b.seats.length;
+                            slot.freeRentalGear += rentalGearNeeded(b.seats);
+                        }
+                        b.status = 'cancelled_by_client';
+                        b.cancelledAt = new Date().toISOString();
+                        resolve({ ok: true, booking: b });
+                    }, 250);
+                });
+            },
+
+            rateInstructor(bookingId, rating) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const b = getBooking(bookingId);
+                        if (!b) return resolve({ ok: false, error: 'NOT_FOUND' });
+                        if (b.status !== 'completed') return resolve({ ok: false, error: 'NOT_COMPLETED' });
+                        if (b.ratingGiven) return resolve({ ok: false, error: 'ALREADY_RATED' });
+                        b.ratingGiven = rating;
+                        resolve({ ok: true, booking: b });
+                    }, 200);
+                });
+            }
+        };
+
+        // ============================================================
+        // UI — рендеринг
+        // ============================================================
+
+        let currentTab = 'slots';
+        let toastTimeout = null;
+        let modalContent = null;
+
+        function render() {
+            const container = document.getElementById('content');
+            if (currentTab === 'slots') {
+                renderSlotList(container);
+            } else {
+                renderMyBookings(container);
+            }
+        }
+
+        // ----- Форматирование -----
+        function fmtDate(iso) {
+            return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+        }
+
+        function fmtTime(iso) {
+            return new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ----- Тосты -----
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            container.innerHTML = `<div class="toast">${msg}</div>`;
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => { container.innerHTML = ''; }, 2500);
+        }
+
+        // ----- Модалки -----
+        function openModal(html) {
+            const container = document.getElementById('modal-container');
+            container.innerHTML = html;
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').innerHTML = '';
+        }
+
+        // ----- Переключение табов -----
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(el => {
+                el.classList.toggle('active', el.dataset.tab === tab);
+            });
+            render();
+        }
+
+        // ============================================================
+        // Компонент: Список слотов
+        // ============================================================
+
+        let slotsState = {
+            loading: false,
+            error: null,
+            slots: null,
+            routeType: 'all',
+            instructorId: 'all',
+            rangeDays: 7,
+        };
+
+        function renderSlotList(container) {
+            const state = slotsState;
+
+            // Фильтры
+            let filtersHtml = `
+                <div class="filters">
+                    ${[7,14,30].map(d => `
+                        <span class="chip ${state.rangeDays === d ? 'active' : ''}"
+                              onclick="setRangeDays(${d})">${d} дней</span>
+                    `).join('')}
+                    ${[
+                        ['all', 'Все трассы'],
+                        ['beginner', 'Короткая'],
+                        ['experienced', 'Длинная']
+                    ].map(([v, label]) => `
+                        <span class="chip ${state.routeType === v ? 'active' : ''}"
+                              onclick="setRouteType('${v}')">${label}</span>
+                    `).join('')}
+                    ${[
+                        ['all', 'Любой маршал'],
+                        ['i-1', 'Игорь'],
+                        ['i-2', 'Марина'],
+                        ['i-3', 'Тимур']
+                    ].map(([v, label]) => `
+                        <span class="chip ${state.instructorId === v ? 'active' : ''}"
+                              onclick="setInstructor('${v}')">${label}</span>
+                    `).join('')}
+                </div>
+            `;
+
+            if (state.loading) {
+                container.innerHTML = filtersHtml + `<div class="loading">Загрузка расписания</div>`;
+                return;
+            }
+
+            if (state.error) {
+                container.innerHTML = filtersHtml + `
+                    <div class="error-banner">
+                        ${state.error}
+                        <span class="retry" onclick="loadSlots()">Повторить</span>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!state.slots) {
+                container.innerHTML = filtersHtml + `<div class="loading">Загрузка расписания</div>`;
+                loadSlots();
+                return;
+            }
+
+            if (state.slots.length === 0) {
+                container.innerHTML = filtersHtml + `
+                    <div class="empty">
+                        <div class="icon">🏁</div>
+                        <div>Пока нет доступных заездов</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Карточки
+            let cardsHtml = state.slots.map(s => {
+                const isFull = s.freeSeats === 0 && s.status === 'scheduled';
+                const isCancelled = s.status === 'club_cancelled';
+                const route = getRoute(s.routeId);
+                const instructor = getInstructor(s.instructorId);
+
+                return `
+                    <div class="card ${isFull ? 'full' : ''} ${isCancelled ? 'cancelled' : ''}">
+                        <div class="card-row">
+                            <div>
+                                <div class="date-badge">${fmtDate(s.startAt)}</div>
+                                <div class="time">${fmtTime(s.startAt)}</div>
+                            </div>
+                            <span class="badge ${route.difficulty}">${route.name}</span>
+                        </div>
+                        <div class="meta">
+                            <span>👤 ${instructor.name}</span>
+                            <span class="rating">★ ${instructor.rating}</span>
+                        </div>
+                        ${isCancelled ? `
+                            <div class="club-cancel-banner">⚠ Отменён центром: ${s.cancellationReason}</div>
+                        ` : `
+                            <div class="stat-line">
+                                <span class="${isFull ? 'none' : 'free'}">${isFull ? 'Мест нет' : s.freeSeats + ' мест свободно'}</span>
+                                <span class="price">${s.price} ₽</span>
+                            </div>
+                        `}
+                        <button class="btn btn-primary"
+                                ${(isFull || isCancelled) ? 'disabled' : ''}
+                                onclick="openBookingModal('${s.id}')">
+                            ${isCancelled ? 'Заезд отменён' : isFull ? 'Мест нет' : 'Записаться'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = filtersHtml + cardsHtml;
+        }
+
+        // ----- Фильтры (глобальные функции) -----
+        window.setRangeDays = function(d) {
+            slotsState.rangeDays = d;
+            loadSlots();
+        };
+
+        window.setRouteType = function(v) {
+            slotsState.routeType = v;
+            loadSlots();
+        };
+
+        window.setInstructor = function(v) {
+            slotsState.instructorId = v;
+            loadSlots();
+        };
+
+        function loadSlots() {
+            const state = slotsState;
+            state.loading = true;
+            state.error = null;
+            render();
+
+            const from = Date.now();
+            const to = Date.now() + state.rangeDays * 24 * H;
+
+            Api.listSlots({
+                from,
+                to,
+                routeType: state.routeType,
+                instructorId: state.instructorId,
+            }).then(slots => {
+                state.slots = slots;
+                state.loading = false;
+                render();
+            }).catch(() => {
+                state.error = 'Не удалось загрузить расписание. Проверьте соединение.';
+                state.loading = false;
+                render();
+            });
+        }
+
+        // ============================================================
+        // Компонент: Мои брони
+        // ============================================================
+
+        let bookingsState = {
+            loading: false,
+            bookings: null,
+        };
+
+        function renderMyBookings(container) {
+            const state = bookingsState;
+
+            if (state.loading) {
+                container.innerHTML = `<div class="loading">Загрузка записей</div>`;
+                return;
+            }
+
+            if (!state.bookings) {
+                container.innerHTML = `<div class="loading">Загрузка записей</div>`;
+                loadBookings();
+                return;
+            }
+
+            if (state.bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty">
+                        <div class="icon">📋</div>
+                        <div>Пока нет ни одной записи</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let cardsHtml = state.bookings.map(b => {
+                const cancellable = b.status === 'active' && canCancel(b.startAt);
+                const statusMap = {
+                    active: 'Активна',
+                    cancelled_by_client: 'Отменена вами',
+                    club_cancelled: 'Отменён центром',
+                    completed: 'Завершена',
+                };
+                const statusColor = {
+                    active: '#4caf7d',
+                    cancelled_by_client: '#9aa1ad',
+                    club_cancelled: '#e0483e',
+                    completed: '#f4c744',
+                };
+
+                return `
+                    <div class="card">
+                        <div class="card-row">
+                            <div>
+                                <div class="date-badge">${fmtDate(b.startAt)}</div>
+                                <div class="time">${fmtTime(b.startAt)}</div>
+                            </div>
+                            <span class="badge">${b.routeName || 'Трасса'}</span>
+                        </div>
+                        <div class="meta">
+                            <span>👤 ${b.instructorName || 'Инструктор'}</span>
+                            <span>💺 ${b.seats.length} мест</span>
+                        </div>
+                        <div class="stat-line">
+                            <span style="color: ${statusColor[b.status] || '#9aa1ad'}">
+                                ${statusMap[b.status] || b.status}
+                            </span>
+                            <span class="price">${b.totalPrice} ₽</span>
+                        </div>
+                        ${b.status === 'club_cancelled' ? `
+                            <div class="club-cancel-banner">⚠ ${b.cancellationReason || 'Причина не указана'}</div>
+                        ` : ''}
+
+                        ${b.status === 'active' ? `
+                            ${cancellable ? `
+                                <button class="btn btn-danger" onclick="cancelBooking('${b.id}')">Отменить запись</button>
+                            ` : `
+                                <button class="btn btn-danger" disabled>Отменить запись</button>
+                                <div class="note">Отмена недоступна: до старта осталось меньше часа</div>
+                            `}
+                        ` : ''}
+
+                        ${b.status === 'completed' && !b.ratingGiven ? `
+                            <button class="btn btn-ghost" onclick="openRatingModal('${b.id}')">Оценить маршала</button>
+                        ` : ''}
+                        ${b.status === 'completed' && b.ratingGiven ? `
+                            <div class="note">Ваша оценка: ${'★'.repeat(b.ratingGiven)}${'☆'.repeat(5 - b.ratingGiven)}</div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = cardsHtml;
+        }
+
+        function loadBookings() {
+            bookingsState.loading = true;
+            render();
+            Api.listMyBookings().then(bookings => {
+                bookingsState.bookings = bookings;
+                bookingsState.loading = false;
+                render();
+            });
+        }
+
+        // ============================================================
+        // Действия: Бронирование
+        // ============================================================
+
+        let bookingState = {
+            slotId: null,
+            seats: [],
+            submitting: false,
+            error: null,
+        };
+
+        window.openBookingModal = function(slotId) {
+            const slot = getSlot(slotId);
+            if (!slot) return;
+
+            const seats = [{ ownGear: true }];
+            bookingState = { slotId, seats, submitting: false, error: null };
+
+            renderBookingModal();
+        };
+
+        function renderBookingModal() {
+            const slot = getSlot(bookingState.slotId);
+            if (!slot) return;
+
+            const seats = bookingState.seats;
+            const rentalNeeded = rentalGearNeeded(seats);
+            const total = seats.length * slot.price + rentalNeeded * slot.rentalPrice;
+            const localError = validateBooking(slot, seats);
+
+            let seatsHtml = seats.map((s, i) => `
+                <div class="seat-row">
+                    <span>Место ${i + 1}</span>
+                    <div class="segmented">
+                        <button class="${s.ownGear ? 'active' : ''}"
+                                onclick="setSeatGear(${i}, true)">Своя экипировка</button>
+                        <button class="${!s.ownGear ? 'active' : ''}"
+                                onclick="setSeatGear(${i}, false)">Прокат +${slot.rentalPrice}₽</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const html = `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <h2>Запись на заезд</h2>
+                        <div class="subtitle">${fmtDate(slot.startAt)}, ${fmtTime(slot.startAt)} · ${getRoute(slot.routeId).name} · ${getInstructor(slot.instructorId).name}</div>
+
+                        <div style="margin-top:16px;">
+                            <div class="card-row">
+                                <span>Количество мест</span>
+                                <div class="stepper">
+                                    <button onclick="changeSeats(-1)">−</button>
+                                    <span class="count">${seats.length}</span>
+                                    <button onclick="changeSeats(1)">+</button>
+                                </div>
+                            </div>
+                            <div class="note">Себя и до 2 гостей, максимум 3 места в брони</div>
+                        </div>
+
+                        <div style="margin-top:14px;">${seatsHtml}</div>
+
+                        ${bookingState.error ? `<div class="error-banner">${bookingState.error}</div>` : ''}
+                        ${localError ? `<div class="error-banner">${localError}</div>` : ''}
+
+                        <div class="summary">
+                            <div>
+                                <div class="note">Оплата на месте (наличные / карта)</div>
+                                <div class="total">${total} ₽</div>
+                            </div>
+                            <button class="btn btn-primary" style="width:auto;padding:11px 24px;"
+                                    ${bookingState.submitting || localError ? 'disabled' : ''}
+                                    onclick="submitBooking()">
+                                ${bookingState.submitting ? 'Записываем…' : 'Подтвердить'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            openModal(html);
+        }
+
+        window.changeSeats = function(delta) {
+            const seats = bookingState.seats;
+            const newCount = seats.length + delta;
+            if (newCount < 1 || newCount > 3) return;
+            if (delta > 0) {
+                seats.push({ ownGear: true });
+            } else {
+                seats.pop();
+            }
+            bookingState.error = null;
+            renderBookingModal();
+        };
+
+        window.setSeatGear = function(index, ownGear) {
+            bookingState.seats[index].ownGear = ownGear;
+            bookingState.error = null;
+            renderBookingModal();
+        };
+
+        function validateBooking(slot, seats) {
+            if (seats.length < 1 || seats.length > 3) return 'Можно забронировать от 1 до 3 мест';
+            if (seats.length > slot.freeSeats) return 'Недостаточно свободных мест';
+            const rentalNeeded = rentalGearNeeded(seats);
+            if (rentalNeeded > slot.freeRentalGear) return 'Недостаточно комплектов экипировки в прокате';
+            return null;
+        }
+
+        window.submitBooking = function() {
+            if (bookingState.submitting) return;
+
+            const slot = getSlot(bookingState.slotId);
+            if (!slot) return;
+
+            const seats = bookingState.seats;
+            const localError = validateBooking(slot, seats);
+            if (localError) {
+                bookingState.error = localError;
+                renderBookingModal();
+                return;
+            }
+
+            bookingState.submitting = true;
+            bookingState.error = null;
+            renderBookingModal();
+
+            const idempotencyKey = 'idem-' + Math.random().toString(36).slice(2);
+
+            Api.createBooking({
+                slotId: bookingState.slotId,
+                seats: seats,
+                idempotencyKey,
+            }).then(res => {
+                bookingState.submitting = false;
+                if (res.ok) {
+                    closeModal();
+                    showToast('✅ Вы записаны на заезд!');
+                    loadBookings();
+                    loadSlots();
+                } else if (res.error === 'NOT_ENOUGH_SEATS') {
+                    bookingState.error = 'Места закончились — кто-то забронировал быстрее. Попробуйте другой заезд.';
+                    renderBookingModal();
+                } else if (res.error === 'NOT_ENOUGH_GEAR') {
+                    bookingState.error = 'Не хватает комплектов экипировки в прокате.';
+                    renderBookingModal();
+                } else if (res.error === 'SLOT_CANCELLED') {
+                    bookingState.error = 'Этот заезд уже отменён центром, запись недоступна.';
+                    renderBookingModal();
+                } else {
+                    bookingState.error = 'Не удалось создать бронь. Попробуйте ещё раз.';
+                    renderBookingModal();
+                }
+            });
+        };
+
+        // ============================================================
+        // Действия: Отмена
+        // ============================================================
+
+        window.cancelBooking = function(bookingId) {
+            if (!confirm('Вы уверены, что хотите отменить запись?')) return;
+
+            Api.cancelBooking(bookingId).then(res => {
+                if (res.ok) {
+                    showToast('Бронь отменена, место освобождено');
+                    loadBookings();
+                    loadSlots();
+                } else if (res.error === 'TOO_LATE') {
+                    showToast('❌ Отмена недоступна: до старта меньше часа');
+                } else {
+                    showToast('❌ Не удалось отменить бронь');
+                }
+            });
+        };
+
+        // ============================================================
+        // Действия: Оценка
+        // ============================================================
+
+        let ratingState = {
+            bookingId: null,
+            rating: 0,
+            submitting: false,
+        };
+
+        window.openRatingModal = function(bookingId) {
+            ratingState = { bookingId, rating: 0, submitting: false };
+            renderRatingModal();
+        };
+
+        function renderRatingModal() {
+            const b = getBooking(ratingState.bookingId);
+            if (!b) return;
+
+            const html = `
+                <div class="modal-overlay" onclick="closeModal()">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <h2>Оцените маршала</h2>
+                        <div class="subtitle">${b.instructorName || 'Инструктор'} · ${b.routeName || 'Трасса'}</div>
+                        <div class="stars">
+                            ${[1,2,3,4,5].map(n => `
+                                <span class="star ${n <= ratingState.rating ? 'filled' : ''}"
+                                      onclick="setRating(${n})">★</span>
+                            `).join('')}
+                        </div>
+                        <button class="btn btn-primary"
+                                ${ratingState.rating === 0 || ratingState.submitting ? 'disabled' : ''}
+                                onclick="submitRating()">
+                            ${ratingState.submitting ? 'Отправляем…' : 'Отправить оценку'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            openModal(html);
+        }
+
+        window.setRating = function(n) {
+            ratingState.rating = n;
+            renderRatingModal();
+        };
+
+        window.submitRating = function() {
+            if (ratingState.submitting || ratingState.rating === 0) return;
+
+            ratingState.submitting = true;
+            renderRatingModal();
+
+            Api.rateInstructor(ratingState.bookingId, ratingState.rating).then(res => {
+                ratingState.submitting = false;
+                if (res.ok) {
+                    closeModal();
+                    showToast('Спасибо за оценку!');
+                    loadBookings();
+                } else {
+                    showToast('❌ Не удалось отправить оценку');
+                }
+            });
+        };
+
+        // ============================================================
+        // Инициализация
+        // ============================================================
+
+        loadSlots();
+        loadBookings();
+        render();
+    </script>
+
+</body>
+</html>
